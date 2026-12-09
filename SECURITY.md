@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest released `0.1.x` version while the project is in its
+Security fixes are provided for the latest released version while the project is in its
 initial development phase.
 
 ## Reporting a vulnerability

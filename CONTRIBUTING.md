@@ -1,20 +1,35 @@
-# Contributing
-
-Thank you for helping improve Actual Schema Gradle Plugin.
+# Contributing to Actual Schema
 
 ## Development setup
 
-You need JDK 17 or newer and a Docker-compatible daemon. Clone the repository, then run:
+Use JDK 17, Maven 3.9.0+ and a running Docker-compatible daemon. Run these commands from the repository root:
 
 ```bash
-./gradlew clean check --configuration-cache
+./gradlew clean check publishToMavenLocal --configuration-cache
+mvn -B -f actual-schema-maven-plugin/pom.xml install
+scripts/check-plugin-parity.sh
 ```
 
-`check` includes unit tests, plugin validation, and TestKit functional tests against a real
-PostgreSQL container. To run only the fast checks:
+Gradle builds `actual-schema-core` and `actual-schema-gradle-plugin`, runs the unit and TestKit
+tests, and installs the artifacts into your local Maven repository. Maven then builds and installs
+`actual-schema-maven-plugin` against that same core. The last command runs both plugins against the
+same migrations, compares their SQL snapshots, and checks how they handle a stale snapshot.
 
-```bash
-./gradlew test validatePlugins
+For a quick Gradle check without Docker, run `./gradlew test validatePlugins`.
+
+### Trying a development build in another project
+
+After the local installation above, use the version from `gradle.properties` in your example
+project. Maven resolves locally installed plugins automatically. For Gradle, add the local
+repository in the example project's `settings.gradle.kts`:
+
+```kotlin
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+    }
+}
 ```
 
 ## Proposing a change
@@ -23,10 +38,23 @@ PostgreSQL container. To run only the fast checks:
 2. Keep each pull request focused on one problem.
 3. Add or update tests for observable behavior.
 4. Update `README.md`, `README.ru.md`, and `CHANGELOG.md` when user-facing behavior changes.
-5. Run the full check before requesting review.
+5. Run the full checks before requesting review.
 
-The project supports Gradle 8.5 and newer on Java 17 and newer. Avoid Gradle APIs introduced after
-8.5 unless the minimum supported version is intentionally changed in the same pull request.
+The Gradle plugin supports Gradle 8.5+, and the Maven plugin supports Maven 3.9.0+. Both run on
+Java 17+. Keep generation and comparison behavior in `actual-schema-core`, so fixes apply to both
+build tools.
+
+## Releasing
+
+Set the same version in `gradle.properties` and the Maven plugin POM. Pushing a matching
+`v<version>` tag starts the release workflow. It publishes `actual-schema-core` and
+`actual-schema-maven-plugin` to Maven Central, then publishes the Gradle plugin to the Gradle Plugin Portal.
+
+Configure the following repository secrets for publication:
+
+- `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` from a Central Portal user token with publishing access to `io.github.yrashid`.
+- `GPG_PUBLIC_KEY` and `GPG_PRIVATE_KEY` containing the ASCII-armored release signing keys, and `GPG_PASSPHRASE`. The public key must be available to Maven Central.
+- `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` for the Gradle Plugin Portal.
 
 ## Pull requests
 

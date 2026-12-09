@@ -1,4 +1,4 @@
-# Actual Schema Gradle Plugin
+# Actual Schema
 
 [English](README.md) | [Русский](README.ru.md)
 
@@ -6,8 +6,8 @@
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.yrashid.actual-schema)](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-`io.github.yrashid.actual-schema` генерирует итоговый DDL PostgreSQL, который получается после
-применения миграций Liquibase.
+Actual Schema генерирует итоговый DDL PostgreSQL по миграциям Liquibase. Плагины для Gradle и Maven
+используют общий код генерации, нормализации и проверки `schema.sql`.
 
 Для работы не нужны существующая база данных, установленная PostgreSQL, `pg_dump` или Liquibase
 CLI. Плагин сам запускает временный контейнер PostgreSQL, применяет changelog, выгружает полученную
@@ -25,8 +25,8 @@ CLI. Плагин сам запускает временный контейне�
 
 ## Требования
 
-- Gradle 8.5 или новее.
-- Gradle должен запускаться на Java 17 или новее.
+- Gradle 8.5+ или Maven 3.9.0+.
+- Java 17+ для запуска выбранного сборщика.
 - Запущенный Docker Desktop, Docker Engine или другая совместимая с Testcontainers среда.
 - Changelog Liquibase в проекте.
 
@@ -35,40 +35,67 @@ CLI. Плагин сам запускает временный контейне�
 
 ## Быстрый старт
 
-### 1. Подключите плагин
+Примеры рассчитаны на готовящийся релиз `0.2.0`. Опубликованные версии можно проверить в
+[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) и
+[Maven Central](https://central.sonatype.com/search?q=io.github.yrashid). Для проверки версии из исходников
+см. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Kotlin DSL:
+### Gradle
+
+В `build.gradle.kts` подключите плагин и укажите корневой changelog. Параметр `outputFile` задаёт
+путь к снимку, который можно добавить в Git.
 
 ```kotlin
 plugins {
-    id("io.github.yrashid.actual-schema") version "0.1.2"
+    id("io.github.yrashid.actual-schema") version "0.2.0"
 }
-```
 
-Опубликованные версии перечислены на
-[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema).
-
-### 2. Укажите changelog
-
-```kotlin
 actualSchema {
-    changelogFile.set(
-        layout.projectDirectory.file("src/main/resources/db/changelog/db.changelog-master.yaml")
-    )
+    changelogFile.set(layout.projectDirectory.file("src/main/resources/db/changelog/db.changelog-master.yaml"))
+    outputFile.set(layout.projectDirectory.file("database/schema.sql"))
 }
 ```
-
-По умолчанию корнем ресурсов служит `src/main/resources`, а результат записывается в
-`build/generated/actual-schema/schema.sql`, если не задан `outputFile`.
-
-### 3. Сгенерируйте схему
 
 ```bash
 ./gradlew generateActualSchema
+./gradlew checkActualSchema
 ```
 
-Плагин при необходимости скачает `postgres:16`, запустит временный контейнер, применит changelog,
-выполнит `pg_dump --schema-only`, запишет SQL-файл и остановит контейнер.
+### Maven
+
+Добавьте плагин в `build/plugins` модуля с миграциями.
+
+```xml
+<build>
+    <plugins>
+        <plugin>
+            <groupId>io.github.yrashid</groupId>
+            <artifactId>actual-schema-maven-plugin</artifactId>
+            <version>0.2.0</version>
+            <configuration>
+                <changelogFile>src/main/resources/db/changelog/db.changelog-master.yaml</changelogFile>
+                <outputFile>database/schema.sql</outputFile>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
+
+```bash
+mvn actual-schema:generate
+mvn actual-schema:check
+```
+
+Чтобы `mvn verify` проверял сохранённый снимок, добавьте в тот же `<plugin>` блок `<executions>`.
+
+```xml
+<executions>
+    <execution>
+        <phase>verify</phase>
+        <goals><goal>check</goal></goals>
+    </execution>
+</executions>
+```
 
 ## Типовой проект на Spring Boot, Liquibase и PostgreSQL
 
@@ -92,7 +119,7 @@ database/
 plugins {
     id("org.springframework.boot") version "<ваша версия Spring Boot>"
     id("io.spring.dependency-management") version "<совместимая версия>"
-    id("io.github.yrashid.actual-schema") version "0.1.2"
+    id("io.github.yrashid.actual-schema") version "0.2.0"
 }
 
 dependencies {
@@ -128,36 +155,27 @@ spring:
 git add database/schema.sql
 ```
 
-Приложение и Gradle-плагин настраивают Liquibase независимо. Если приложение использует contexts,
-labels или параметры changelog, укажите те же значения в `actualSchema`, как показано ниже. Сейчас
-плагин выполняет миграции через Liquibase 5.0.3.
+Приложение и плагин настраивают Liquibase независимо. Если приложение использует contexts, labels
+или параметры changelog, укажите те же значения в Gradle-блоке `actualSchema` или Maven-блоке
+`<configuration>`. Плагин выполняет миграции через Liquibase 5.0.3.
 
-## Задачи
+## Команды
 
-### `generateActualSchema`
+| Действие | Gradle | Maven |
+| --- | --- | --- |
+| Создать или обновить снимок | `./gradlew generateActualSchema` | `mvn actual-schema:generate` |
+| Проверить сохранённый снимок | `./gradlew checkActualSchema` | `mvn actual-schema:check` |
 
-Применяет выбранные миграции к новой временной базе и записывает итоговый DDL в `outputFile`.
-
-```bash
-./gradlew generateActualSchema
-```
-
-Запускайте эту команду после добавления или изменения миграций. Если снимок хранится в репозитории,
-проверьте и закоммитьте ожидаемые изменения.
-
-### `checkActualSchema`
-
-Создаёт отдельный снимок-кандидат, не перезаписывая `outputFile`, побайтово сравнивает файлы и
-завершается с ошибкой, если сохранённый снимок отсутствует или устарел.
-
-```bash
-./gradlew checkActualSchema
-```
-
-Чтобы проверка была полезна, задайте `outputFile` вне каталога `build/`, например
-`database/schema.sql`, и добавьте этот файл в Git.
+После изменения миграций обновите снимок и проверьте diff. Чтобы хранить его в Git, задайте
+`outputFile` вне каталога сборки, например `database/schema.sql`. Проверка записывает результат
+в отдельный файл, побайтово сравнивает его с `outputFile` и завершается с ошибкой, если сохранённый
+снимок отсутствует или устарел.
 
 ## Конфигурация
+
+Имена параметров совпадают в Gradle и Maven. Например, Gradle-настройке
+`schemas.set(listOf("public", "reporting"))` в Maven соответствует
+`<schemas><schema>public</schema><schema>reporting</schema></schemas>` внутри `<configuration>`.
 
 ### Output file, схемы, образ PostgreSQL и timeout запуска
 
@@ -210,7 +228,7 @@ actualSchema {
 | --- | --- | --- |
 | `changelogFile` | обязательный параметр | Корневой changelog Liquibase |
 | `resourceBaseDir` | `src/main/resources` | Базовый каталог подключаемых ресурсов changelog |
-| `outputFile` | `build/generated/actual-schema/schema.sql` | Снимок сгенерированной схемы |
+| `outputFile` | `generated/actual-schema/schema.sql` в каталоге сборки (`build/` у Gradle, `target/` у Maven) | Путь к снимку |
 | `postgresImage` | `postgres:16` | PostgreSQL-совместимый Docker-образ |
 | `postgresImageCompatibleSubstituteFor` | `postgres` | Каноническое имя образа для Testcontainers |
 | `postgresStartupTimeoutSeconds` | `60` | Timeout запуска временного контейнера PostgreSQL |
@@ -263,13 +281,16 @@ dependencies {
 }
 ```
 
+В Maven добавьте зависимость в блок `<dependencies>` **самого плагина** в `pom.xml`. Для классов
+из другого модуля укажите координаты его JAR.
+
 Расширения должны быть совместимы с версией Liquibase, которую использует плагин.
 
 ## Groovy DSL
 
 ```groovy
 plugins {
-    id 'io.github.yrashid.actual-schema' version '0.1.2'
+    id 'io.github.yrashid.actual-schema' version '0.2.0'
 }
 
 actualSchema {
@@ -295,8 +316,9 @@ actualSchema {
 
 ## Использование в CI
 
-Сгенерируйте `database/schema.sql` локально и добавьте его в Git. После этого CI должен запускать
-только `checkActualSchema`:
+Сгенерируйте `database/schema.sql` локально и добавьте его в Git. Для Maven-проекта в CI
+выполните `mvn actual-schema:check` или `mvn verify`, если цель привязана к этой фазе.
+Пример для Gradle и GitHub Actions:
 
 ```yaml
 name: Check database schema
@@ -326,7 +348,7 @@ daemon должен быть доступен пользователю, запу
 
 ### Docker недоступен
 
-Запустите Docker и проверьте доступ от того же пользователя, который запускает Gradle:
+Запустите Docker и проверьте доступ от того же пользователя, который запускает сборку:
 
 ```bash
 docker info
@@ -368,7 +390,7 @@ git diff -- database/schema.sql
 docker pull postgres:16
 ```
 
-Проверьте сеть, учётные данные registry, proxy, имя образа и запрошенный tag. Перед запуском Gradle
+Проверьте сеть, учётные данные registry, proxy, имя образа и запрошенный tag. Перед запуском сборки
 необходимо отдельно авторизовать Docker в private registry.
 
 Если образ доступен, но PostgreSQL медленно стартует на self-hosted runner, увеличьте
@@ -376,13 +398,12 @@ docker pull postgres:16
 
 ### Расширение Liquibase не обнаружено
 
-Добавьте его в `actualSchemaLiquibaseRuntime`, а не только в `implementation` приложения.
+В Gradle проверьте `actualSchemaLiquibaseRuntime`, в Maven — `<dependencies>` самого плагина.
 
 ### Плагин не разрешается
 
-Убедитесь, что запрошенная версия видна в
-[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema). Если
-версия только что опубликована, дайте Gradle caches и зеркалам немного времени на обновление.
+Проверьте наличие версии в [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
+или [Maven Central](https://central.sonatype.com/search?q=io.github.yrashid).
 
 ## Безопасность и модель доверия
 
@@ -397,7 +418,7 @@ Changelog Liquibase, SQL-файлы и custom change classes являются и
 - Поддерживается только PostgreSQL.
 - Нужен Docker или совместимый с Testcontainers runtime.
 - DDL может измениться при обновлении образа PostgreSQL или версии Liquibase.
-- Build cache для генерации отключён, потому что Docker tags могут быть изменяемыми.
+- В Gradle build cache для генерации отключён, потому что Docker tags могут быть изменяемыми.
 
 ## Информация о проекте
 

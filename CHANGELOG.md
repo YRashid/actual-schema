@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Add `io.github.yrashid:actual-schema-maven-plugin` with the `actual-schema:generate` and
+  `actual-schema:check` goals.
+- Share schema generation, normalization and snapshot comparison between the Gradle and Maven
+  plugins in `actual-schema-core`. Gradle projects continue to use `io.github.yrashid.actual-schema`.
+
 ## [0.1.2] - 2026-06-28
 
 ### Changed

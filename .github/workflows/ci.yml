@@ -5,22 +5,48 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ inputs.release_tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+
+      - name: Check module and tag versions
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          lines = Path('gradle.properties').read_text().splitlines()
+          properties = dict(line.split('=', 1) for line in lines if '=' in line)
+          version = properties['version']
+          pom = ET.parse('actual-schema-maven-plugin/pom.xml')
+          if pom.findtext('{http://maven.apache.org/POM/4.0.0}version') != version:
+              raise SystemExit('Maven plugin version must match gradle.properties')
+          tag = os.environ.get('RELEASE_TAG')
+          if tag and tag != f'v{version}':
+              raise SystemExit(f'Release tag {tag} must be v{version}')
 
       - name: Set up Java 17
         uses: actions/setup-java@v5
@@ -28,34 +54,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.5 for the consumer build
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.5'
 
       - name: Verify Docker
         run: docker info
 
-      - name: Run checks
-        run: ./gradlew clean check --configuration-cache
+      - name: Test and install the core and Gradle plugin
+        run: ./gradlew clean check publishToMavenLocal --configuration-cache
 
-  gradle-compatibility:
-    name: Gradle 8.5 compatibility
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+      - name: Build and install the Maven plugin
+        run: mvn -B -ntp -f actual-schema-maven-plugin/pom.xml -Prelease install
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle 8.5
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: "8.5"
-
-      - name: Validate on the minimum supported Gradle
-        run: gradle test validatePlugins --configuration-cache
+      - name: Verify the installed plugins with Gradle 8.5 and Maven
+        env:
+          GRADLE_BIN: gradle
+        run: scripts/check-plugin-parity.sh
