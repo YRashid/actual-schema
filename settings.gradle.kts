@@ -12,4 +12,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "actual-schema-gradle-plugin"
+rootProject.name = "actual-schema"
+include("actual-schema-core", "actual-schema-gradle-plugin")

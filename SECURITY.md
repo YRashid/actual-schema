@@ -2,14 +2,14 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest released `0.1.x` version while the project is in its
+Security fixes are provided for the latest released version while the project is in its
 initial development phase.
 
 ## Reporting a vulnerability
 
 Please use GitHub's private vulnerability reporting form:
 
-https://github.com/YRashid/actual-schema-gradle-plugin/security/advisories/new
+https://github.com/YRashid/actual-schema/security/advisories/new
 
 Do not open a public issue with exploit details. Include the affected plugin version, impact,
 reproduction steps, and any suggested mitigation. You should receive an acknowledgement within

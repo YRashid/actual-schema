@@ -1,0 +1,23 @@
+project:
+  name: actual-schema
+  description: Generate and verify PostgreSQL schema snapshots from Liquibase migrations.
+  authors:
+    - YRashid
+  license: Apache-2.0
+  java:
+    groupId: io.github.yrashid
+
+signing:
+  pgp:
+    active: ALWAYS
+    armored: true
+
+deploy:
+  maven:
+    mavenCentral:
+      sonatype:
+        active: RELEASE
+        url: https://central.sonatype.com/api/v1/publisher
+        applyMavenCentralRules: true
+        stagingRepositories:
+          - build/staging-deploy

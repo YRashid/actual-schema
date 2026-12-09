@@ -1,130 +1,75 @@
-import org.gradle.plugin.compatibility.compatibility
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    `kotlin-dsl`
-    `java-gradle-plugin`
-    id("com.gradle.plugin-publish") version "2.1.1"
-    id("org.jetbrains.dokka-javadoc") version "2.2.0"
+    kotlin("jvm") version "2.3.21" apply false
+    kotlin("plugin.sam.with.receiver") version "2.3.21" apply false
+    id("com.gradle.plugin-publish") version "2.1.1" apply false
+    id("org.jetbrains.dokka-javadoc") version "2.2.0" apply false
 }
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
-    withSourcesJar()
-    withJavadocJar()
-}
+subprojects {
+    group = rootProject.group
+    version = rootProject.version
 
-kotlin {
-    jvmToolchain(17)
-}
-
-dependencies {
-    implementation("org.liquibase:liquibase-core:5.0.3")
-    implementation("org.postgresql:postgresql:42.7.11")
-    implementation("org.testcontainers:testcontainers-postgresql:2.0.5")
-
-    constraints {
-        implementation("org.apache.commons:commons-compress:1.28.0") {
-            because("Keep Testcontainers archive handling on a patched baseline")
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        extensions.configure<KotlinJvmProjectExtension> {
+            jvmToolchain(17)
+            compilerOptions {
+                // Gradle 8.5 compiles consumer build scripts with Kotlin 1.9.
+                languageVersion.set(KotlinVersion.KOTLIN_1_9)
+                apiVersion.set(KotlinVersion.KOTLIN_1_9)
+            }
         }
-        implementation("org.apache.commons:commons-lang3:3.20.0") {
-            because("Keep Liquibase/OpenCSV transitive utility code on a patched baseline")
+        extensions.configure<JavaPluginExtension> {
+            withSourcesJar()
+            withJavadocJar()
         }
-        implementation("commons-io:commons-io:2.22.0") {
-            because("Keep Liquibase transitive file handling on a patched baseline")
+        dependencies {
+            "implementation"("org.jetbrains.kotlin:kotlin-stdlib:1.9.20")
+            "testImplementation"(platform("org.junit:junit-bom:5.14.4"))
+            "testImplementation"("org.junit.jupiter:junit-jupiter")
+            "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
         }
-        implementation("org.yaml:snakeyaml:2.6") {
-            because("Keep Liquibase YAML parsing on a patched baseline")
-        }
-        implementation("com.opencsv:opencsv:5.12.0") {
-            because("Keep Liquibase CSV parsing on a patched baseline")
+        tasks.withType<Test>().configureEach {
+            useJUnitPlatform()
         }
     }
 
-    testImplementation(platform("org.junit:junit-bom:5.14.4"))
-    testImplementation(gradleTestKit())
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
+    plugins.withId("org.jetbrains.dokka-javadoc") {
+        tasks.named<Jar>("javadocJar") {
+            from(tasks.named("dokkaGeneratePublicationJavadoc"))
+        }
+    }
 
-gradlePlugin {
-    website.set("https://github.com/YRashid/actual-schema-gradle-plugin")
-    vcsUrl.set("https://github.com/YRashid/actual-schema-gradle-plugin")
-
-    plugins {
-        create("actualSchema") {
-            id = "io.github.yrashid.actual-schema"
-            implementationClass = "io.github.yrashid.actualschema.ActualSchemaPlugin"
-            displayName = "Actual Schema Gradle Plugin"
-            description =
-                "Generates actual PostgreSQL schema DDL by applying Liquibase migrations to a temporary database."
-            tags.set(listOf("postgresql", "liquibase", "schema", "database", "migration", "testcontainers"))
-            compatibility {
-                features {
-                    configurationCache.set(true)
+    plugins.withId("maven-publish") {
+        extensions.configure<PublishingExtension> {
+            publications.withType<MavenPublication>().configureEach {
+                pom {
+                    name.set(project.name)
+                    description.set("Generates PostgreSQL schema DDL by applying Liquibase migrations to a temporary database.")
+                    url.set("https://github.com/YRashid/actual-schema")
+                    licenses {
+                        license {
+                            name.set("The Apache License, Version 2.0")
+                            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                            distribution.set("repo")
+                        }
+                    }
+                    developers {
+                        developer {
+                            id.set("YRashid")
+                            name.set("YRashid")
+                            url.set("https://github.com/YRashid")
+                        }
+                    }
+                    scm {
+                        connection.set("scm:git:https://github.com/YRashid/actual-schema.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/YRashid/actual-schema.git")
+                        url.set("https://github.com/YRashid/actual-schema")
+                    }
                 }
             }
         }
     }
-}
-
-publishing {
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name.set("Actual Schema Gradle Plugin")
-            description.set(
-                "Generates actual PostgreSQL schema DDL by applying Liquibase migrations to a temporary database."
-            )
-            url.set("https://github.com/YRashid/actual-schema-gradle-plugin")
-            licenses {
-                license {
-                    name.set("The Apache License, Version 2.0")
-                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                    distribution.set("repo")
-                }
-            }
-            developers {
-                developer {
-                    id.set("YRashid")
-                    name.set("YRashid")
-                    url.set("https://github.com/YRashid")
-                }
-            }
-            scm {
-                connection.set("scm:git:https://github.com/YRashid/actual-schema-gradle-plugin.git")
-                developerConnection.set("scm:git:ssh://git@github.com/YRashid/actual-schema-gradle-plugin.git")
-                url.set("https://github.com/YRashid/actual-schema-gradle-plugin")
-            }
-        }
-    }
-}
-
-val functionalTestSourceSet = sourceSets.create("functionalTest")
-
-configurations[functionalTestSourceSet.implementationConfigurationName]
-    .extendsFrom(configurations.testImplementation.get())
-configurations[functionalTestSourceSet.runtimeOnlyConfigurationName]
-    .extendsFrom(configurations.testRuntimeOnly.get())
-
-gradlePlugin.testSourceSets(functionalTestSourceSet)
-
-val functionalTest = tasks.register<Test>("functionalTest") {
-    description = "Runs Gradle TestKit functional tests (Docker is required)."
-    group = LifecycleBasePlugin.VERIFICATION_GROUP
-    testClassesDirs = functionalTestSourceSet.output.classesDirs
-    classpath = functionalTestSourceSet.runtimeClasspath
-    useJUnitPlatform()
-    shouldRunAfter(tasks.test)
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-
-tasks.named<Jar>("javadocJar") {
-    dependsOn(tasks.dokkaGeneratePublicationJavadoc)
-    from(tasks.dokkaGeneratePublicationJavadoc.flatMap { it.outputDirectory })
-}
-
-tasks.check {
-    dependsOn(functionalTest)
 }

@@ -1,13 +1,13 @@
-# Actual Schema Gradle Plugin
+# Actual Schema
 
 [English](README.md) | [Русский](README.ru.md)
 
-[![CI](https://github.com/YRashid/actual-schema-gradle-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema-gradle-plugin/actions/workflows/ci.yml)
+[![CI](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.yrashid.actual-schema)](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-`io.github.yrashid.actual-schema` generates the final PostgreSQL DDL produced by your Liquibase
-migrations.
+Actual Schema generates the final PostgreSQL DDL produced by your Liquibase migrations. The Gradle
+and Maven plugins use the same code to generate, normalize and verify `schema.sql`.
 
 You do not need an existing database, a PostgreSQL installation, `pg_dump`, or the Liquibase CLI.
 The plugin starts a disposable PostgreSQL container, applies the changelog, exports the resulting
@@ -25,8 +25,8 @@ real PostgreSQL database after those steps have been executed.
 
 ## Requirements
 
-- Gradle 8.5 or newer.
-- Gradle running on Java 17 or newer.
+- Gradle 8.5+ or Maven 3.9.0+.
+- Java 17+ to run your build tool.
 - A running Docker-compatible daemon accessible to the current user.
 - A Liquibase changelog in your project.
 
@@ -35,40 +35,67 @@ locally. No PostgreSQL server or client tools need to be installed on the host.
 
 ## Quick start
 
-### 1. Apply the plugin
+The examples target the upcoming `0.2.0` release. Published versions are listed on the
+[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) and
+[Maven Central](https://central.sonatype.com/search?q=io.github.yrashid). For a source build, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-Kotlin DSL:
+### Gradle
+
+In `build.gradle.kts`, apply the plugin and point it to the root changelog. Set `outputFile` to
+a path you can commit to Git.
 
 ```kotlin
 plugins {
-    id("io.github.yrashid.actual-schema") version "0.1.2"
+    id("io.github.yrashid.actual-schema") version "0.2.0"
 }
-```
 
-Published versions are listed on the
-[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema).
-
-### 2. Point the plugin to your changelog
-
-```kotlin
 actualSchema {
-    changelogFile.set(
-        layout.projectDirectory.file("src/main/resources/db/changelog/db.changelog-master.yaml")
-    )
+    changelogFile.set(layout.projectDirectory.file("src/main/resources/db/changelog/db.changelog-master.yaml"))
+    outputFile.set(layout.projectDirectory.file("database/schema.sql"))
 }
 ```
-
-The default resource root is `src/main/resources`. The generated file is written to
-`build/generated/actual-schema/schema.sql` unless `outputFile` is configured.
-
-### 3. Generate the schema
 
 ```bash
 ./gradlew generateActualSchema
+./gradlew checkActualSchema
 ```
 
-The plugin will pull `postgres:16` if necessary, start a temporary container, apply the changelog,
-run `pg_dump --schema-only`, write the SQL file, and stop the container.
+### Maven
+
+Add the plugin under `build/plugins` in the module containing the migrations.
+
+```xml
+<build>
+    <plugins>
+        <plugin>
+            <groupId>io.github.yrashid</groupId>
+            <artifactId>actual-schema-maven-plugin</artifactId>
+            <version>0.2.0</version>
+            <configuration>
+                <changelogFile>src/main/resources/db/changelog/db.changelog-master.yaml</changelogFile>
+                <outputFile>database/schema.sql</outputFile>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
+
+```bash
+mvn actual-schema:generate
+mvn actual-schema:check
+```
+
+To check the committed snapshot during `mvn verify`, add this execution to the same `<plugin>` element.
+
+```xml
+<executions>
+    <execution>
+        <phase>verify</phase>
+        <goals><goal>check</goal></goals>
+    </execution>
+</executions>
+```
 
 ## Typical Spring Boot, Liquibase, and PostgreSQL setup
 
@@ -92,7 +119,7 @@ Configure Spring Boot and the plugin to use the same root changelog:
 plugins {
     id("org.springframework.boot") version "<your Spring Boot version>"
     id("io.spring.dependency-management") version "<compatible version>"
-    id("io.github.yrashid.actual-schema") version "0.1.2"
+    id("io.github.yrashid.actual-schema") version "0.2.0"
 }
 
 dependencies {
@@ -129,36 +156,26 @@ git add database/schema.sql
 ```
 
 The application and the plugin configure Liquibase independently. If your application uses
-contexts, labels, or changelog parameters, configure the same values in `actualSchema` as shown
-below. The plugin currently runs migrations with Liquibase 5.0.3.
+contexts, labels, or changelog parameters, configure the same values in Gradle’s `actualSchema`
+block or Maven’s `<configuration>` element. The plugin runs migrations with Liquibase 5.0.3.
 
-## Tasks
+## Commands
 
-### `generateActualSchema`
+| Action | Gradle | Maven |
+| --- | --- | --- |
+| Generate or update the snapshot | `./gradlew generateActualSchema` | `mvn actual-schema:generate` |
+| Check the saved snapshot | `./gradlew checkActualSchema` | `mvn actual-schema:check` |
 
-Applies all selected migrations to a new temporary database and writes the resulting DDL to
-`outputFile`.
-
-```bash
-./gradlew generateActualSchema
-```
-
-Use this command after adding or changing migrations. Review and commit the updated snapshot if it
-is stored in the repository.
-
-### `checkActualSchema`
-
-Generates a separate candidate without overwriting `outputFile`, compares the files byte-for-byte,
-and fails when the committed snapshot is missing or stale.
-
-```bash
-./gradlew checkActualSchema
-```
-
-For this task to be useful, configure `outputFile` outside `build/`, for example
-`database/schema.sql`, and commit that file.
+Generate the snapshot after changing migrations and review the SQL diff. Set `outputFile` to a
+path outside the build directory, such as `database/schema.sql`, to keep the snapshot in Git.
+The check generates a separate candidate, compares it byte-for-byte with `outputFile`, and fails
+if the saved file is missing or stale.
 
 ## Configuration
+
+Gradle and Maven use the same parameter names. For example, the Gradle setting
+`schemas.set(listOf("public", "reporting"))` corresponds to
+`<schemas><schema>public</schema><schema>reporting</schema></schemas>` inside Maven’s `<configuration>`.
 
 ### Output file, schemas, PostgreSQL image, and startup timeout
 
@@ -211,7 +228,7 @@ using Liquibase's default selection behavior.
 | --- | --- | --- |
 | `changelogFile` | required | Root Liquibase changelog |
 | `resourceBaseDir` | `src/main/resources` | Base directory for included changelog resources |
-| `outputFile` | `build/generated/actual-schema/schema.sql` | Generated schema snapshot |
+| `outputFile` | `generated/actual-schema/schema.sql` in the build directory (Gradle `build/`, Maven `target/`) | Generated schema snapshot |
 | `postgresImage` | `postgres:16` | PostgreSQL-compatible container image |
 | `postgresImageCompatibleSubstituteFor` | `postgres` | Canonical image name used by Testcontainers |
 | `postgresStartupTimeoutSeconds` | `60` | Startup timeout for the temporary PostgreSQL container |
@@ -264,13 +281,16 @@ dependencies {
 }
 ```
 
+In Maven, put the dependency in the **plugin’s** `<dependencies>` element in `pom.xml`. For
+custom changes from another module, use the coordinates of its JAR.
+
 Extensions must be compatible with the Liquibase version used by the plugin.
 
 ## Groovy DSL
 
 ```groovy
 plugins {
-    id 'io.github.yrashid.actual-schema' version '0.1.2'
+    id 'io.github.yrashid.actual-schema' version '0.2.0'
 }
 
 actualSchema {
@@ -296,8 +316,8 @@ actualSchema {
 
 ## CI usage
 
-Generate `database/schema.sql` locally and commit it. CI then needs to run only
-`checkActualSchema`:
+Generate `database/schema.sql` locally and commit it. Maven projects can run `mvn actual-schema:check`
+in CI, or `mvn verify` when the goal is bound to that phase. For Gradle projects using GitHub Actions:
 
 ```yaml
 name: Check database schema
@@ -327,7 +347,7 @@ Docker daemon to the build user.
 
 ### Docker is unavailable
 
-Start Docker and verify that it is reachable from the same user that runs Gradle:
+Start Docker and verify that it is reachable from the same user that runs your build:
 
 ```bash
 docker info
@@ -370,21 +390,19 @@ docker pull postgres:16
 ```
 
 Check network access, registry credentials, proxy configuration, the image name, and the requested
-tag. Private registries must be authenticated through Docker before running Gradle.
+tag. Private registries must be authenticated through Docker before running the build.
 
 If the image is available but PostgreSQL starts too slowly on a self-hosted runner, increase
 `postgresStartupTimeoutSeconds`.
 
 ### Liquibase extension is not discovered
 
-Add it to `actualSchemaLiquibaseRuntime`, not only to the application's `implementation`
-configuration.
+Check `actualSchemaLiquibaseRuntime` in Gradle or the plugin’s `<dependencies>` in Maven.
 
 ### Plugin cannot be resolved
 
-Confirm that the requested version is visible on the
-[Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema). If you
-use a newly released version, allow a short time for Gradle caches and mirrors to refresh.
+Check that the requested version is listed on the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
+or [Maven Central](https://central.sonatype.com/search?q=io.github.yrashid).
 
 ## Security and trust model
 
@@ -399,7 +417,7 @@ Report suspected vulnerabilities privately as described in [SECURITY.md](SECURIT
 - PostgreSQL is the only supported database.
 - Docker or a Testcontainers-compatible runtime is required.
 - Generated DDL can change when the PostgreSQL image or Liquibase version changes.
-- Build-cache storage is disabled because Docker image tags may be mutable.
+- Gradle build-cache storage is disabled because Docker image tags may be mutable.
 
 ## Project information
 
