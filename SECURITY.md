@@ -9,7 +9,7 @@ initial development phase.
 
 Please use GitHub's private vulnerability reporting form:
 
-https://github.com/YRashid/actual-schema-gradle-plugin/security/advisories/new
+https://github.com/YRashid/actual-schema/security/advisories/new
 
 Do not open a public issue with exploit details. Include the affected plugin version, impact,
 reproduction steps, and any suggested mitigation. You should receive an acknowledgement within

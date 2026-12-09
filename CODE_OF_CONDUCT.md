@@ -14,7 +14,7 @@ the project.
 ## Enforcement
 
 Report unacceptable behavior privately through the repository's
-[security advisory form](https://github.com/YRashid/actual-schema-gradle-plugin/security/advisories/new).
+[security advisory form](https://github.com/YRashid/actual-schema/security/advisories/new).
 Reports will be reviewed fairly and kept confidential as far as practical. Maintainers may edit or
 remove contributions and may temporarily or permanently restrict participation when necessary.
 

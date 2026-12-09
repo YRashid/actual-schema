@@ -2,7 +2,7 @@
 
 [English](README.md) | [Русский](README.ru.md)
 
-[![CI](https://github.com/YRashid/actual-schema-gradle-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema-gradle-plugin/actions/workflows/ci.yml)
+[![CI](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.yrashid.actual-schema)](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 

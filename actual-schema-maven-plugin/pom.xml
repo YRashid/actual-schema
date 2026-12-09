@@ -11,7 +11,7 @@
 
     <name>Actual Schema Maven Plugin</name>
     <description>Generate and check PostgreSQL schema snapshots from Liquibase migrations.</description>
-    <url>https://github.com/YRashid/actual-schema-gradle-plugin</url>
+    <url>https://github.com/YRashid/actual-schema</url>
     <licenses>
         <license>
             <name>The Apache License, Version 2.0</name>
@@ -27,9 +27,9 @@
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:https://github.com/YRashid/actual-schema-gradle-plugin.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/YRashid/actual-schema-gradle-plugin.git</developerConnection>
-        <url>https://github.com/YRashid/actual-schema-gradle-plugin</url>
+        <connection>scm:git:https://github.com/YRashid/actual-schema.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/YRashid/actual-schema.git</developerConnection>
+        <url>https://github.com/YRashid/actual-schema</url>
     </scm>
 
     <prerequisites>

@@ -18,8 +18,8 @@ dependencies {
 }
 
 gradlePlugin {
-    website.set("https://github.com/YRashid/actual-schema-gradle-plugin")
-    vcsUrl.set("https://github.com/YRashid/actual-schema-gradle-plugin")
+    website.set("https://github.com/YRashid/actual-schema")
+    vcsUrl.set("https://github.com/YRashid/actual-schema")
 
     plugins {
         create("actualSchema") {

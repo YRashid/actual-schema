@@ -41,6 +41,6 @@ Initial public release.
 - Add Liquibase runtime classpath isolation.
 - Add normalized `pg_dump` output.
 
-[Unreleased]: https://github.com/YRashid/actual-schema-gradle-plugin/compare/v0.1.2...HEAD
-[0.1.2]: https://github.com/YRashid/actual-schema-gradle-plugin/compare/v0.1.1...v0.1.2
-[0.1.0]: https://github.com/YRashid/actual-schema-gradle-plugin/releases/tag/v0.1.0
+[Unreleased]: https://github.com/YRashid/actual-schema/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/YRashid/actual-schema/compare/v0.1.1...v0.1.2
+[0.1.0]: https://github.com/YRashid/actual-schema/releases/tag/v0.1.0

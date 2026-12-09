@@ -48,7 +48,7 @@ subprojects {
                 pom {
                     name.set(project.name)
                     description.set("Generates PostgreSQL schema DDL by applying Liquibase migrations to a temporary database.")
-                    url.set("https://github.com/YRashid/actual-schema-gradle-plugin")
+                    url.set("https://github.com/YRashid/actual-schema")
                     licenses {
                         license {
                             name.set("The Apache License, Version 2.0")
@@ -64,9 +64,9 @@ subprojects {
                         }
                     }
                     scm {
-                        connection.set("scm:git:https://github.com/YRashid/actual-schema-gradle-plugin.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/YRashid/actual-schema-gradle-plugin.git")
-                        url.set("https://github.com/YRashid/actual-schema-gradle-plugin")
+                        connection.set("scm:git:https://github.com/YRashid/actual-schema.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/YRashid/actual-schema.git")
+                        url.set("https://github.com/YRashid/actual-schema")
                     }
                 }
             }
