@@ -2,10 +2,10 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    kotlin("jvm") version "2.3.21" apply false
-    kotlin("plugin.sam.with.receiver") version "2.3.21" apply false
-    id("com.gradle.plugin-publish") version "2.1.1" apply false
-    id("org.jetbrains.dokka-javadoc") version "2.2.0" apply false
+    kotlin("jvm") version "2.5.0" apply false
+    kotlin("plugin.sam.with.receiver") version "2.5.0" apply false
+    id("com.gradle.plugin-publish") version "2.2.1" apply false
+    id("org.jetbrains.dokka-javadoc") version "2.3.0" apply false
 }
 
 subprojects {
@@ -26,8 +26,8 @@ subprojects {
             withJavadocJar()
         }
         dependencies {
-            "implementation"("org.jetbrains.kotlin:kotlin-stdlib:1.9.20")
-            "testImplementation"(platform("org.junit:junit-bom:5.14.4"))
+            "implementation"("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
+            "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
             "testImplementation"("org.junit.jupiter:junit-jupiter")
             "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
         }
