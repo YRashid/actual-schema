@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.yrashid.actual-schema)](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.yrashid/actual-schema-maven-plugin)](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Actual Schema generates the final PostgreSQL DDL produced by your Liquibase migrations. The Gradle
@@ -23,6 +24,8 @@ This is useful when you want to:
 Unlike `liquibase update-sql`, which describes migration steps, this plugin captures the state of a
 real PostgreSQL database after those steps have been executed.
 
+[Gradle quick start](#gradle) · [Maven quick start](#maven) · [Configuration reference](#configuration-reference) · [CI setup](#ci-usage) · [Troubleshooting](#troubleshooting)
+
 ## Requirements
 
 - Gradle 8.5+ or Maven 3.9.0+.
@@ -35,9 +38,9 @@ locally. No PostgreSQL server or client tools need to be installed on the host.
 
 ## Quick start
 
-The examples target the upcoming `0.2.0` release. Published versions are listed on the
+The examples below use version `0.2.0`. Published versions are listed on the
 [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) and
-[Maven Central](https://central.sonatype.com/search?q=io.github.yrashid). For a source build, see
+[Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin). For a source build, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Gradle
@@ -402,7 +405,7 @@ Check `actualSchemaLiquibaseRuntime` in Gradle or the plugin’s `<dependencies>
 ### Plugin cannot be resolved
 
 Check that the requested version is listed on the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
-or [Maven Central](https://central.sonatype.com/search?q=io.github.yrashid).
+or [Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin).
 
 ## Security and trust model
 

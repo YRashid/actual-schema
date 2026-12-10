@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/YRashid/actual-schema/actions/workflows/ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.yrashid.actual-schema)](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.yrashid/actual-schema-maven-plugin)](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Actual Schema генерирует итоговый DDL PostgreSQL по миграциям Liquibase. Плагины для Gradle и Maven
@@ -23,6 +24,8 @@ CLI. Плагин сам запускает временный контейне�
 В отличие от `liquibase update-sql`, который описывает шаги миграции, плагин фиксирует состояние
 реальной базы PostgreSQL после выполнения этих шагов.
 
+[Подключение в Gradle](#gradle) · [Подключение в Maven](#maven) · [Справочник параметров](#справочник-параметров) · [Настройка CI](#использование-в-ci) · [Частые проблемы](#частые-проблемы)
+
 ## Требования
 
 - Gradle 8.5+ или Maven 3.9.0+.
@@ -35,9 +38,9 @@ CLI. Плагин сам запускает временный контейне�
 
 ## Быстрый старт
 
-Примеры рассчитаны на готовящийся релиз `0.2.0`. Опубликованные версии можно проверить в
+В примерах используется версия `0.2.0`. Опубликованные версии можно проверить в
 [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) и
-[Maven Central](https://central.sonatype.com/search?q=io.github.yrashid). Для проверки версии из исходников
+[Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin). Для проверки версии из исходников
 см. [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Gradle
@@ -403,7 +406,7 @@ docker pull postgres:16
 ### Плагин не разрешается
 
 Проверьте наличие версии в [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema)
-или [Maven Central](https://central.sonatype.com/search?q=io.github.yrashid).
+или [Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin).
 
 ## Безопасность и модель доверия
 

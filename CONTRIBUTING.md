@@ -50,10 +50,13 @@ Set the same version in `gradle.properties` and the Maven plugin POM. Pushing a 
 `v<version>` tag starts the release workflow. It publishes `actual-schema-core` and
 `actual-schema-maven-plugin` to Maven Central, then publishes the Gradle plugin to the Gradle Plugin Portal.
 
+After publication, move the released changes from `Unreleased` into a dated section in `CHANGELOG.md`
+and create a GitHub Release for the existing tag using those notes.
+
 Configure the following repository secrets for publication:
 
 - `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` from a Central Portal user token with publishing access to `io.github.yrashid`.
-- `GPG_PUBLIC_KEY` and `GPG_PRIVATE_KEY` containing the ASCII-armored release signing keys, and `GPG_PASSPHRASE`. The public key must be available to Maven Central.
+- `GPG_PUBLIC_KEY` and `GPG_PRIVATE_KEY` containing the ASCII-armored release signing keys. Set `GPG_PASSPHRASE` if the private key is password-protected. The public key must be available to Maven Central.
 - `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` for the Gradle Plugin Portal.
 
 ## Pull requests
