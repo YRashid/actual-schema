@@ -1,4 +1,4 @@
-# Actual Schema
+# ![Actual Schema — ваша схема PostgreSQL в одном файле.](.github/assets/actual-schema-readme.png)
 
 [English](README.md) | [Русский](README.ru.md)
 
