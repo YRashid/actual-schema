@@ -6,7 +6,7 @@
 
     <groupId>io.github.yrashid</groupId>
     <artifactId>actual-schema-maven-plugin</artifactId>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
     <packaging>maven-plugin</packaging>
 
     <name>Actual Schema Maven Plugin</name>

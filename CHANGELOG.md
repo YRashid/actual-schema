@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- Update the PostgreSQL JDBC driver from 42.7.11 to
+  [42.7.15](https://jdbc.postgresql.org/changelogs/2026-11-23-42.7.15-release/) for both plugins.
+- Pin Apache Commons Codec to 1.23.0 in the shared runtime, replacing 1.19.0 from Commons Compress.
+  This version corrects the Blake3 documentation for [CVE-2026-119078](https://www.cve.org/CVERecord?id=CVE-2026-119078).
+  Actual Schema does not use Blake3.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
