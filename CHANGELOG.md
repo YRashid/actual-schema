@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
 ### Security
 
 - Update the PostgreSQL JDBC driver from 42.7.11 to
@@ -53,7 +55,8 @@ Initial public release.
 - Add Liquibase runtime classpath isolation.
 - Add normalized `pg_dump` output.
 
-[Unreleased]: https://github.com/YRashid/actual-schema/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/YRashid/actual-schema/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/YRashid/actual-schema/releases/tag/v0.2.1
 [0.2.0]: https://github.com/YRashid/actual-schema/releases/tag/v0.2.0
 [0.1.2]: https://github.com/YRashid/actual-schema/compare/ef5190a5aecc29e78fc391905ad414eebaf112b4...b17635188c9073abbd4d70d3fa8e2f290a804dbf
 [0.1.0]: https://github.com/YRashid/actual-schema/commit/dad94ad93af6fb32c6d111713cb2b1baf3b41dfc

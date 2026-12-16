@@ -38,7 +38,7 @@ CLI. Плагин сам запускает временный контейне�
 
 ## Быстрый старт
 
-В примерах используется версия `0.2.0`. Опубликованные версии можно проверить в
+В примерах используется версия `0.2.1`. Опубликованные версии можно проверить в
 [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) и
 [Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin). Для проверки версии из исходников
 см. [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -50,7 +50,7 @@ CLI. Плагин сам запускает временный контейне�
 
 ```kotlin
 plugins {
-    id("io.github.yrashid.actual-schema") version "0.2.0"
+    id("io.github.yrashid.actual-schema") version "0.2.1"
 }
 
 actualSchema {
@@ -74,7 +74,7 @@ actualSchema {
         <plugin>
             <groupId>io.github.yrashid</groupId>
             <artifactId>actual-schema-maven-plugin</artifactId>
-            <version>0.2.0</version>
+            <version>0.2.1</version>
             <configuration>
                 <changelogFile>src/main/resources/db/changelog/db.changelog-master.yaml</changelogFile>
                 <outputFile>database/schema.sql</outputFile>
@@ -122,7 +122,7 @@ database/
 plugins {
     id("org.springframework.boot") version "<ваша версия Spring Boot>"
     id("io.spring.dependency-management") version "<совместимая версия>"
-    id("io.github.yrashid.actual-schema") version "0.2.0"
+    id("io.github.yrashid.actual-schema") version "0.2.1"
 }
 
 dependencies {
@@ -293,7 +293,7 @@ dependencies {
 
 ```groovy
 plugins {
-    id 'io.github.yrashid.actual-schema' version '0.2.0'
+    id 'io.github.yrashid.actual-schema' version '0.2.1'
 }
 
 actualSchema {

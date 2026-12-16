@@ -38,7 +38,7 @@ locally. No PostgreSQL server or client tools need to be installed on the host.
 
 ## Quick start
 
-The examples below use version `0.2.0`. Published versions are listed on the
+The examples below use version `0.2.1`. Published versions are listed on the
 [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yrashid.actual-schema) and
 [Maven Central](https://central.sonatype.com/artifact/io.github.yrashid/actual-schema-maven-plugin). For a source build, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -50,7 +50,7 @@ a path you can commit to Git.
 
 ```kotlin
 plugins {
-    id("io.github.yrashid.actual-schema") version "0.2.0"
+    id("io.github.yrashid.actual-schema") version "0.2.1"
 }
 
 actualSchema {
@@ -74,7 +74,7 @@ Add the plugin under `build/plugins` in the module containing the migrations.
         <plugin>
             <groupId>io.github.yrashid</groupId>
             <artifactId>actual-schema-maven-plugin</artifactId>
-            <version>0.2.0</version>
+            <version>0.2.1</version>
             <configuration>
                 <changelogFile>src/main/resources/db/changelog/db.changelog-master.yaml</changelogFile>
                 <outputFile>database/schema.sql</outputFile>
@@ -122,7 +122,7 @@ Configure Spring Boot and the plugin to use the same root changelog:
 plugins {
     id("org.springframework.boot") version "<your Spring Boot version>"
     id("io.spring.dependency-management") version "<compatible version>"
-    id("io.github.yrashid.actual-schema") version "0.2.0"
+    id("io.github.yrashid.actual-schema") version "0.2.1"
 }
 
 dependencies {
@@ -293,7 +293,7 @@ Extensions must be compatible with the Liquibase version used by the plugin.
 
 ```groovy
 plugins {
-    id 'io.github.yrashid.actual-schema' version '0.2.0'
+    id 'io.github.yrashid.actual-schema' version '0.2.1'
 }
 
 actualSchema {
